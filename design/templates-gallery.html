@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearlink — template gallery (Canva process in code)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6; --card:#fff; --ink:#182430; --muted:#54636f; --faint:#77848f;
+  --line:#dde4ec; --line-strong:#c7d1dc;
+  --teal:#0e6f66; --teal-deep:#0a544d; --teal-soft:#e2efed; --teal-ink:#0b4f48;
+  --amber:#b45309; --amber-soft:#fbf1e3;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px 70px}
+header.top{display:flex;align-items:center;gap:10px;padding:18px 0 10px;flex-wrap:wrap}
+.wordmark{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.12em}
+.wordmark em{font-style:normal;color:var(--teal)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.chip.applied{border-color:var(--teal);color:var(--teal-ink);background:var(--teal-soft)}
+.spacer{flex:1}
+h1{font-family:var(--display);font-size:24px;font-weight:600;margin:14px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px;max-width:640px}
+
+/* STAGE 2 — search + category browse (Canva "Browse by category") */
+.searchrow{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.searchrow input{flex:1;min-width:220px;border:1px solid var(--line-strong);border-radius:9px;padding:10px 13px;font-family:var(--body);font-size:14px;background:var(--card);color:var(--ink)}
+.searchrow input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:26px}
+.cat{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 11px;cursor:pointer;text-align:left;font-family:var(--body);font-size:13px;font-weight:500;color:var(--ink);transition:border-color .15s}
+.cat:hover{border-color:var(--teal)}
+.cat.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal-ink);font-weight:700}
+.cat .cart{width:34px;height:24px;flex:none;border-radius:5px;overflow:hidden}
+.cat .cart svg{width:100%;height:100%;display:block}
+.cat .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.cat.on .cnt{color:var(--teal-ink)}
+
+/* STAGE 3 — template grid with badges (Canva card anatomy) */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;opacity:0;transform:translateY(6px);animation:in .35s forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.tcard:hover{border-color:var(--teal);transform:translateY(-2px)}
+.tart{position:relative;aspect-ratio:16/10;overflow:hidden;background:#dfe7ec}
+.tart svg,.tart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tart .prev{position:absolute;inset:auto 8px 8px auto;opacity:0;border:1px solid var(--line-strong);background:rgba(255,255,255,.94);border-radius:7px;padding:4px 10px;font-size:11.5px;font-weight:500;color:var(--ink);transition:opacity .15s}
+.tcard:hover .prev,.tcard:focus-within .prev{opacity:1}
+.tmeta{padding:10px 12px 12px}
+.tname{font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;line-height:1.3}
+.badge{flex:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px}
+.badge.free{background:var(--teal-soft);color:var(--teal-ink)}
+.badge.pro{background:var(--amber-soft);color:var(--amber)}
+.tdims{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:5px}
+.empty{padding:34px;text-align:center;color:var(--faint);font-size:14px;border:1px dashed var(--line-strong);border-radius:13px}
+
+/* STAGE 4 — preview modal */
+#prev{position:fixed;inset:0;z-index:60;background:rgba(16,29,38,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#prev.open{display:flex}
+.pcard{background:var(--card);border-radius:16px;max-width:620px;width:100%;overflow:hidden;box-shadow:0 24px 60px -20px rgba(16,29,38,.45)}
+.part{position:relative;aspect-ratio:16/9;overflow:hidden}
+.part svg,.part img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pbody{padding:18px 20px 20px}
+.pname{font-family:var(--display);font-weight:700;font-size:18px;display:flex;align-items:center;gap:9px}
+.pmeta{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin:7px 0 16px}
+.pacts{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-strong);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 16px;font-weight:500;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--teal);color:var(--teal-deep)}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+
+/* toast + process legend */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--teal-deep);color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;font-family:var(--mono);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:70}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.legend{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.legend h2{font-family:var(--display);font-size:14px;font-weight:600;margin:0 0 10px;color:var(--muted)}
+.legend ol{margin:0;padding-left:20px;font-size:13px;color:var(--muted)}
+.legend code{font-family:var(--mono);font-size:11.5px;background:#e6ecf1;border-radius:4px;padding:1px 5px;color:var(--teal-ink)}
+.legend li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.tcard{animation:none;opacity:1;transform:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="wordmark">NEAR<em>LINK</em></div>
+    <span class="chip">template gallery</span>
+    <span class="chip" id="applied-chip" hidden>applied: —</span>
+    <div class="spacer"></div>
+    <span class="chip">process reverse-engineered from canva.com/templates</span>
+  </header>
+
+  <h1>Cover &amp; template gallery</h1>
+  <p class="sub">Canva's templates page is a process, not a page: catalog → category browse →
+  filtered grid with Free/Pro badges → preview → apply. This file is that process in code,
+  organised as five numbered stages. Art is rendered locally (Canva's own thumbnail URLs
+  are signed and expire the same day), so nothing here hotlinks.</p>
+
+  <!-- STAGE 2 · search + category browse -->
+  <div class="searchrow">
+    <input type="search" id="q" placeholder="Search templates…" aria-label="Search templates">
+  </div>
+  <div class="cats" id="cats"></div>
+
+  <!-- STAGE 3 · grid -->
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No templates match — clear the search or pick All.</div>
+
+  <!-- process legend -->
+  <div class="legend">
+    <h2>THE PROCESS, AS CODE</h2>
+    <ol>
+      <li><strong>STAGE 1 · CATALOG</strong> — <code>CATEGORIES</code> + <code>TEMPLATES</code> data, art specs, badge/dims metadata</li>
+      <li><strong>STAGE 2 · FILTER</strong> — <code>state</code>, <code>filtered()</code>: category AND text search</li>
+      <li><strong>STAGE 3 · RENDER</strong> — <code>renderCats()</code>, <code>renderGrid()</code>, <code>svgArt()</code> local art generator</li>
+      <li><strong>STAGE 4 · PREVIEW</strong> — <code>openPreview(id)</code>: full-size art + metadata modal</li>
+      <li><strong>STAGE 5 · APPLY</strong> — <code>useTemplate(id)</code>: persists to <code>localStorage.nearlink.cover</code>, toast + header chip</li>
+    </ol>
+  </div>
+</div>
+
+<!-- STAGE 4 · preview modal -->
+<div id="prev">
+  <div class="pcard">
+    <div class="part" id="p-art"></div>
+    <div class="pbody">
+      <div class="pname" id="p-name"></div>
+      <div class="pmeta" id="p-meta"></div>
+      <div class="pacts">
+        <button class="btn btn-primary" id="p-use">Use template</button>
+        <button class="btn" id="p-close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================================================================
+   STAGE 1 · CATALOG
+   Canva analogue: category thumbnails + template cards with
+   Free/Pro badges and slide-count metadata. Here: dims instead
+   of slide counts; art specs instead of signed CDN thumbnails.
+   ================================================================ */
+const CATEGORIES = [
+  {id:'all',    label:'All templates'},
+  {id:'link',   label:'Link covers',  dims:'16:9'},
+  {id:'og',     label:'OG cards',     dims:'1200×630'},
+  {id:'avatar', label:'Avatars',      dims:'1:1'},
+  {id:'banner', label:'Banners',      dims:'3:1'},
+];
+
+/* art specs: palette + motif fed to svgArt(); img = local raster override */
+const TEMPLATES = [
+  {id:'sunset', name:'Coastal Sunset',        cat:'link',  badge:'free', dims:'1200×675',
+   art:{base:'#f8c97e',base2:'#43325a',accent:'#f0956a',motif:'sun'}},
+  {id:'slate',  name:'Minimal Slate',         cat:'link',  badge:'free', dims:'1200×675',
+   art:{base:'#31424f',base2:'#16232e',accent:'#4fb3a5',motif:'grid'}},
+  {id:'dola',   name:'Dola Radar cover',      cat:'link',  badge:'pro',  dims:'2048×1000',
+   img:'../assets/cover-nearlink.png'},
+  {id:'pulse',  name:'Teal Pulse',             cat:'link',  badge:'free', dims:'1200×675',
+   art:{base:'#0e6f66',base2:'#0a544d',accent:'#6fd0c2',motif:'pulse'}},
+  {id:'ambergrid',name:'Amber Grid',          cat:'link',  badge:'pro',  dims:'1200×675',
+   art:{base:'#fbf1e3',base2:'#e8d9bd',accent:'#b45309',motif:'grid'}},
+  {id:'navymap',name:'Navy Map Room',         cat:'link',  badge:'pro',  dims:'1200×675',
+   art:{base:'#101d26',base2:'#16232e',accent:'#5ec4b7',motif:'map'}},
+  {id:'slatesig',name:'Slate Signal',         cat:'link',  badge:'free', dims:'1200×675',
+   art:{base:'#5c6b7a',base2:'#31424f',accent:'#e8eef3',motif:'rings'}},
+  {id:'ogcream',name:'Cream Type OG',         cat:'og',    badge:'free', dims:'1200×630',
+   art:{base:'#f4efe6',base2:'#e4dbc9',accent:'#0e6f66',motif:'type'}},
+  {id:'ogink',  name:'Ink Wash OG',           cat:'og',    badge:'pro',  dims:'1200×630',
+   art:{base:'#182430',base2:'#101d26',accent:'#5ec4b7',motif:'type'}},
+  {id:'avatart',name:'Teal Mono Avatar',      cat:'avatar',badge:'free', dims:'512×512',
+   art:{base:'#0e6f66',base2:'#0a544d',accent:'#eafffb',motif:'rings'}},
+  {id:'avatarb',name:'Amber Ring Avatar',     cat:'avatar',badge:'pro',  dims:'512×512',
+   art:{base:'#b45309',base2:'#8a3f06',accent:'#fbf1e3',motif:'rings'}},
+  {id:'bannerct',name:'Circuit Teal Banner',  cat:'banner',badge:'pro',  dims:'1500×500',
+   art:{base:'#0a544d',base2:'#07142a',accent:'#5ec4b7',motif:'grid'}},
+];
+
+/* ================================================================
+   STAGE 2 · FILTER  (category AND search, like Canva's chips)
+   ================================================================ */
+const state = {cat:'all', q:''};
+function filtered(){
+  return TEMPLATES.filter(t =>
+    (state.cat==='all' || t.cat===state.cat) &&
+    (!state.q || t.name.toLowerCase().includes(state.q.toLowerCase())));
+}
+
+/* ================================================================
+   STAGE 3 · RENDER  (category browse grid + template grid + art)
+   ================================================================ */
+function svgArt(s, w, h){
+  const id = 'a' + Math.random().toString(36).slice(2,8);
+  let motifs = '';
+  if(s.motif==='sun') motifs =
+    `<circle cx="${w*.5}" cy="${h*.36}" r="${Math.min(w,h)*.24}" fill="url(#sun${id})"/>`+
+    `<rect y="${h*.62}" width="${w}" height="${h*.38}" fill="${s.base2}" opacity=".5"/>`;
+  if(s.motif==='grid') motifs =
+    Array.from({length:6},(_,i)=>`<line x1="${w*(i+1)/7}" y1="0" x2="${w*(i+1)/7}" y2="${h}" stroke="${s.accent}" stroke-opacity=".22"/>`).join('')+
+    `<circle cx="${w*.72}" cy="${h*.4}" r="${h*.16}" fill="none" stroke="${s.accent}" stroke-width="3"/>`;
+  if(s.motif==='pulse') motifs =
+    [.18,.3,.42].map((r,i)=>`<circle cx="${w*.3}" cy="${h*.55}" r="${h*r}" fill="none" stroke="${s.accent}" stroke-opacity="${.55-i*.16}" stroke-width="2.5"/>`).join('')+
+    `<circle cx="${w*.3}" cy="${h*.55}" r="${h*.06}" fill="${s.accent}"/>`;
+  if(s.motif==='rings') motifs =
+    [.5,.34,.18].map(r=>`<circle cx="${w*.5}" cy="${h*.5}" r="${h*r}" fill="none" stroke="${s.accent}" stroke-opacity=".45"/>`).join('')+
+    `<circle cx="${w*.5}" cy="${h*.5}" r="${h*.07}" fill="${s.accent}"/>`;
+  if(s.motif==='type') motifs =
+    `<rect x="${w*.12}" y="${h*.3}" width="${w*.44}" height="${h*.16}" fill="${s.accent}" opacity=".85"/>`+
+    `<rect x="${w*.12}" y="${h*.54}" width="${w*.3}" height="${h*.08}" fill="${s.accent}" opacity=".5"/>`+
+    `<rect x="${w*.12}" y="${h*.68}" width="${w*.36}" height="${h*.08}" fill="${s.accent}" opacity=".3"/>`;
+  if(s.motif==='map') motifs =
+    `<path d="M0 ${h*.6} Q ${w*.3} ${h*.4} ${w*.55} ${h*.62} T ${w} ${h*.5} L ${w} ${h} L 0 ${h} Z" fill="${s.base2}" opacity=".65"/>`+
+    `<circle cx="${w*.68}" cy="${h*.34}" r="${h*.09}" fill="${s.accent}"/>`+
+    `<circle cx="${w*.68}" cy="${h*.34}" r="${h*.18}" fill="none" stroke="${s.accent}" stroke-opacity=".4" stroke-dasharray="4 4"/>`;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">`+
+    `<defs><linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1">`+
+    `<stop offset="0" stop-color="${s.base}"/><stop offset="1" stop-color="${s.base2}"/></linearGradient>`+
+    `<radialGradient id="sun${id}" cx=".5" cy=".5" r=".5">`+
+    `<stop offset="0" stop-color="#ffe9bd"/><stop offset=".7" stop-color="#ffc46b"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient></defs>`+
+    `<rect width="${w}" height="${h}" fill="url(#bg${id})"/>${motifs}</svg>`;
+}
+function thumb(t, w, h){
+  return t.img ? `<img src="${t.img}" alt="${t.name}">` : svgArt(t.art, w, h);
+}
+function renderCats(){
+  $('#cats').innerHTML = CATEGORIES.map(c=>{
+    const n = c.id==='all' ? TEMPLATES.length : TEMPLATES.filter(t=>t.cat===c.id).length;
+    const mini = c.id==='all' ? svgArt({base:'#e2efed',base2:'#cfe4e0',accent:'#0e6f66',motif:'rings'},68,48)
+                              : svgArt(TEMPLATES.find(t=>t.cat===c.id).art,68,48);
+    return `<button class="cat${state.cat===c.id?' on':''}" data-cat="${c.id}">`+
+      `<span class="cart">${mini}</span><span>${c.label}</span><span class="cnt">${n}</span></button>`;
+  }).join('');
+}
+function renderGrid(){
+  const rows = filtered();
+  $('#empty').hidden = rows.length>0;
+  $('#grid').innerHTML = rows.map((t,i)=>`
+    <article class="tcard" data-id="${t.id}" style="animation-delay:${i*40}ms" tabindex="0" role="button" aria-label="Preview ${t.name}">
+      <div class="tart">${thumb(t,344,215)}<button class="prev" tabindex="-1">Preview</button></div>
+      <div class="tmeta">
+        <div class="tname">${t.name} <span class="badge ${t.badge}">${t.badge}</span></div>
+        <div class="tdims">${t.dims} · ${CATEGORIES.find(c=>c.id===t.cat).label}</div>
+      </div>
+    </article>`).join('');
+}
+function renderAll(){ renderCats(); renderGrid(); }
+
+/* ================================================================
+   STAGE 4 · PREVIEW  (full-size art + metadata, Canva modal)
+   ================================================================ */
+let cur = null;
+function openPreview(id){
+  const t = TEMPLATES.find(x=>x.id===id); if(!t) return;
+  cur = t;
+  $('#p-art').innerHTML = thumb(t,608,342);
+  $('#p-name').innerHTML = `${t.name} <span class="badge ${t.badge}">${t.badge}</span>`;
+  $('#p-meta').textContent = `${t.dims} · ${CATEGORIES.find(c=>c.id===t.cat).label} · id ${t.id}`;
+  $('#prev').classList.add('open');
+}
+
+/* ================================================================
+   STAGE 5 · APPLY  (persist choice — the "Use this template" step)
+   ================================================================ */
+function useTemplate(id){
+  const t = TEMPLATES.find(x=>x.id===id); if(!t) return;
+  try{ localStorage.setItem('nearlink.cover', JSON.stringify({id:t.id,name:t.name,cat:t.cat})); }catch(e){}
+  const chip = $('#applied-chip');
+  chip.hidden = false; chip.textContent = 'applied: ' + t.name; chip.classList.add('applied');
+  $('#toast').textContent = 'Applied “' + t.name + '” — saved to localStorage.nearlink.cover';
+  $('#toast').classList.add('show');
+  setTimeout(()=>$('#toast').classList.remove('show'), 2200);
+}
+
+/* ================================================================
+   WIRING
+   ================================================================ */
+const $ = s=>document.querySelector(s);
+$('#q').addEventListener('input', e=>{ state.q = e.target.value; renderGrid(); });
+$('#cats').addEventListener('click', e=>{
+  const b = e.target.closest('[data-cat]'); if(!b) return;
+  state.cat = b.dataset.cat; renderCats(); renderGrid();
+});
+$('#grid').addEventListener('click', e=>{
+  const c = e.target.closest('.tcard'); if(c) openPreview(c.dataset.id);
+});
+$('#grid').addEventListener('keydown', e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const c = e.target.closest('.tcard'); if(c){ e.preventDefault(); openPreview(c.dataset.id); }
+});
+$('#p-use').addEventListener('click', ()=>useTemplate(cur.id));
+$('#p-close').addEventListener('click', ()=>$('#prev').classList.remove('open'));
+$('#prev').addEventListener('click', e=>{ if(e.target.id==='prev') $('#prev').classList.remove('open'); });
+
+/* restore a previously applied cover, Canva-style */
+try{
+  const saved = JSON.parse(localStorage.getItem('nearlink.cover')||'null');
+  if(saved){ const chip=$('#applied-chip'); chip.hidden=false; chip.textContent='applied: '+saved.name; chip.classList.add('applied'); }
+}catch(e){}
+renderAll();
+</script>
+</body>
+</html>
