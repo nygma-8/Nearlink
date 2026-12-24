@@ -73,4 +73,4 @@ class Page(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("Open http://localhost:8000")
-    HTTPServer(("127.0.0.1", 8000), Page).serve_forever()
+    HTTPServer(("0.0.0.0", 8000), Page).serve_forever()
