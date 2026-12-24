@@ -202,3 +202,19 @@ Reference: `nordicsemi.com/Products/Development-tools/nRF-Connect-for-Mobile`. n
 Honest limits surfaced in the UI itself: classic-BT profiles (A2DP/HFP) noted on the XM5 row; advertising-only devices get "not connectable" instead of a fake GATT tree; edge-of-range RSSI noise explained on the Tile row.
 
 Verified: 5 rows + 5 sparklines render after scan; TempSensor inspector shows 5 adv rows, 4 services, 6 characteristics; Connect → "connected · GATT attached"; Notify toggle flips; unnamed device → "advertising only · not connectable" + note.
+
+## 12. Scanner tab — room radar (v4)
+
+Added from the user's AI Studio build screenshot (room TMYYFC, Scanner tab): big teal
+SCAN orb, tap-to-scan states, room summary line, "Last checked" clock, Enable Distance
++ Add Device actions. Adoption in Nearlink's language:
+
+- Scanner = **room-level sweep** (paired devices online + advertiser count + RSSI span);
+  gadget-level detail stays in the Bluetooth tab ("Gadget detail →" cross-link).
+- Orb states: idle → scanning (expanding pulse rings, reduced-motion safe) → complete
+  with result chips + ticking "Last checked Xs ago".
+- Enable Distance flips the intro's location consent row live (consent chip 3→4 of 5).
+- Add Device opens the share modal (QR / room link).
+
+Verified: rail order devices/scanner/bluetooth/checkin; full orb state machine; consent
+chip updates on Enable Distance; share modal opens; cross-link activates Bluetooth tab.

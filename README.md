@@ -12,7 +12,8 @@ artifacts, the design doc and the BLE bridge seed.
 | Where | What |
 |---|---|
 | **Live page** | https://nygma-8.github.io/Nearlink/ (GitHub Pages) |
-| Interactive mockup (v3, latest) | [`design/nearlink-mockup-v3.html`](design/nearlink-mockup-v3.html) |
+| Interactive mockup (v4, latest) | [`design/nearlink-mockup-v4.html`](design/nearlink-mockup-v4.html) |
+| v3 — nRF-style Bluetooth tab | [`design/nearlink-mockup-v3.html`](design/nearlink-mockup-v3.html) |
 | v2 — Find Hub structure | [`design/nearlink-mockup-v2.html`](design/nearlink-mockup-v2.html) |
 | v1 — original dashboard | [`design/nearlink-mockup.html`](design/nearlink-mockup.html) |
 | Design doc (architecture, SQL, protocol, milestones) | [`design/DESIGN.md`](design/DESIGN.md) |
@@ -31,6 +32,7 @@ Nearlink/
 │   ├── DESIGN.md               # architecture, data model, WS protocol, milestones, decision register
 │   ├── nearlink-mockup.html    # v1 — three-tab workspace (Devices / Bluetooth / Check-In)
 │   ├── nearlink-mockup-v2.html # v2 — Find Hub structure: icon rail + list/map split + empty states
+│   ├── nearlink-mockup-v4.html # v4 — room-radar Scanner (SCAN orb, room sweep, Enable Distance)
 │   ├── nearlink-mockup-v3.html # v3 — nRF Connect-style Bluetooth tab (RSSI graph, GATT inspector)
 │   ├── qa-v2-workspace.png     # QA captures
 │   └── qa-v3-inspector.png
