@@ -28,6 +28,9 @@ Fonts CDN; everything else inline). The intro consent screen is the entry point:
 Nearlink/
 ├── index.html                  # landing page (what Pages serves)
 ├── README.md
+├── assets/
+│   ├── cover-nearlink.png      # Dola AI cover art (2048×1000) — landing hero
+│   └── og-cover.png            # 16:9 crop (1280×720) for social/OG previews
 ├── design/
 │   ├── DESIGN.md               # architecture, data model, WS protocol, milestones, decision register
 │   ├── nearlink-mockup.html    # v1 — three-tab workspace (Devices / Bluetooth / Check-In)

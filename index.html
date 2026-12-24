@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nearlink — a quiet room for your devices">
+<meta property="og:description" content="Consent-based device monitor: live presence, distance with margins, nRF-style Bluetooth inspector, room-radar scanner.">
+<meta property="og:image" content="https://nygma-8.github.io/Nearlink/assets/og-cover.png">
 <title>Nearlink — a quiet room for your devices</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,6 +42,9 @@ a.card:hover{border-color:var(--teal);transform:translateY(-2px)}
 .card.hot .m{color:var(--teal-deep)}
 footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;font-family:var(--mono)}
 footer a{color:var(--muted)}
+.hero-cover{margin:36px 0 0}
+.hero-cover img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);box-shadow:0 18px 44px -22px rgba(5,16,31,.5)}
+.hero-cover figcaption{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-top:8px;text-align:right}
 </style>
 </head>
 <body>
@@ -52,6 +59,12 @@ footer a{color:var(--muted)}
       <span class="cta-sub">v4 · consent intro → Devices / Scanner / Bluetooth / Check-In</span>
     </div>
   </header>
+
+  <figure class="hero-cover">
+    <img src="assets/cover-nearlink.png" width="2048" height="1000"
+         alt="NearLink cover art: NEARLINK wordmark with the tagline Detect devices near you, beside a radar diagram of six connected device icons">
+    <figcaption>cover art · “Detect devices near you” · Dola AI</figcaption>
+  </figure>
 
   <h2>DESIGN ARTIFACTS</h2>
   <div class="cards">

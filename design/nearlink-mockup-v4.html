@@ -253,7 +253,8 @@ nav.rail{width:84px;flex:none;padding:16px 10px;display:flex;flex-direction:colu
 .link-row{display:flex;gap:8px}
 .link-row input{flex:1;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:9px 11px;font-family:var(--mono);font-size:13px;color:var(--ink);background:#f8fafb}
 .cover-note{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin:8px 0 6px}
-.covers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.covers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:560px){.covers{grid-template-columns:1fr}}
 .cover{aspect-ratio:16/9;border-radius:var(--r-md);position:relative;overflow:hidden;cursor:pointer;border:2px solid transparent;outline:1px solid var(--line)}
 .cover.selected{border-color:var(--teal)}
 .cover .tag{position:absolute;left:10px;bottom:8px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.1em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -261,6 +262,8 @@ nav.rail{width:84px;flex:none;padding:16px 10px;display:flex;flex-direction:colu
 .cover.sunset::after{content:"";position:absolute;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffe9bd 0%,#ffc46b 60%,rgba(255,196,107,0) 72%);left:50%;top:34%;transform:translate(-50%,-50%)}
 .cover.slate{background:linear-gradient(155deg,#31424f 0%,#16232e 100%)}
 .cover.slate::after{content:"";position:absolute;left:12%;right:12%;top:58%;height:2px;background:linear-gradient(90deg,transparent,#4fb3a5,transparent)}
+.cover.dola{background:#07142a url('../assets/cover-nearlink.png') center/cover}
+.cover.dola .cname,.cover.dola .tag{display:none}
 .cover .cname{position:absolute;top:8px;left:10px;font-size:10.5px;font-family:var(--mono);color:rgba(255,255,255,.85);letter-spacing:.06em}
 .share-close{margin-top:18px;text-align:right}
 
@@ -650,6 +653,7 @@ nav.rail{width:84px;flex:none;padding:16px 10px;display:flex;flex-direction:colu
         <div class="covers">
           <div class="cover sunset selected" data-name="Coastal Sunset"><span class="cname">NEARLINK · NL-7K2C</span><span class="tag">COASTAL SUNSET</span></div>
           <div class="cover slate" data-name="Minimal Slate"><span class="cname">NEARLINK · NL-7K2C</span><span class="tag">MINIMAL SLATE</span></div>
+          <div class="cover dola" data-name="Dola Radar cover"><span class="cname">NEARLINK · NL-7K2C</span><span class="tag">DOLA RADAR</span></div>
         </div>
       </div>
     </div>
