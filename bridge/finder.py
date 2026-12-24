@@ -5,7 +5,7 @@ import asyncio
 import html
 import platform
 import subprocess
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # EDIT THIS: your own devices. "ip" is the Wi-Fi address, "bt" is part of the Bluetooth name.
 MY_DEVICES = [
@@ -73,4 +73,4 @@ class Page(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("Open http://localhost:8000")
-    HTTPServer(("0.0.0.0", 8000), Page).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", 8000), Page).serve_forever()
