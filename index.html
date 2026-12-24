@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearlink — a quiet room for your devices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6; --card:#fff; --ink:#182430; --muted:#54636f; --faint:#77848f;
+  --line:#dde4ec; --teal:#0e6f66; --teal-deep:#0a544d; --teal-soft:#e2efed;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding:0 22px 70px}
+header{padding:64px 0 8px}
+.wordmark{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:.12em;line-height:1}
+.wordmark em{font-style:normal;color:var(--teal)}
+.tagline{color:var(--muted);font-size:17px;margin:14px 0 6px;max-width:560px}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--teal-deep);background:var(--teal-soft);border:1px solid #c4ddd8;border-radius:999px;padding:4px 12px;margin-top:10px}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block}
+.cta{display:inline-block;margin:26px 0 8px;background:var(--teal);color:#fff;text-decoration:none;font-weight:500;padding:12px 22px;border-radius:9px;font-size:15px;transition:background .15s}
+.cta:hover{background:var(--teal-deep)}
+.cta-sub{color:var(--faint);font-size:13px;margin-left:12px;font-family:var(--mono)}
+h2{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:.02em;margin:44px 0 14px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+a.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px;text-decoration:none;color:var(--ink);transition:border-color .15s,transform .15s;display:block}
+a.card:hover{border-color:var(--teal);transform:translateY(-2px)}
+.card .t{font-weight:700;font-size:15px;margin-bottom:4px}
+.card .d{color:var(--muted);font-size:13px}
+.card .m{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:10px}
+.card.hot{border-color:var(--teal);box-shadow:0 8px 24px -14px rgba(14,111,102,.5)}
+.card.hot .m{color:var(--teal-deep)}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;font-family:var(--mono)}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="wordmark">NEAR<em>LINK</em></div>
+    <p class="tagline">A quiet room for your devices — monitor your phones, laptops and
+    tablets in real time, with permission-based Bluetooth gadget discovery.</p>
+    <span class="status"><i></i> design v3 · implementation pending 4 decisions</span>
+    <div style="margin-top:26px">
+      <a class="cta" href="design/nearlink-mockup-v3.html">Open the interactive mockup</a>
+      <span class="cta-sub">v3 · consent intro → Devices / Bluetooth / Check-In</span>
+    </div>
+  </header>
+
+  <h2>DESIGN ARTIFACTS</h2>
+  <div class="cards">
+    <a class="card hot" href="design/nearlink-mockup-v3.html">
+      <div class="t">v3 — nRF-style Bluetooth tab</div>
+      <div class="d">Latest. RSSI sparklines, parsed advertisement data, GATT inspector
+      with connect / read / write / notify — modelled on nRF Connect for Mobile.</div>
+      <div class="m">design/nearlink-mockup-v3.html</div>
+    </a>
+    <a class="card" href="design/nearlink-mockup-v2.html">
+      <div class="t">v2 — Find Hub structure</div>
+      <div class="d">Icon rail + list/map split, distance rings with ± margin,
+      Find Hub-style empty states, Map/Satellite panel.</div>
+      <div class="m">design/nearlink-mockup-v2.html</div>
+    </a>
+    <a class="card" href="design/nearlink-mockup.html">
+      <div class="t">v1 — original workspace</div>
+      <div class="d">Three-tab dashboard: device table, Bluetooth scan simulation,
+      Check-In composer with acknowledgements, share modal with QR + OG covers.</div>
+      <div class="m">design/nearlink-mockup.html</div>
+    </a>
+    <a class="card" href="design/DESIGN.md">
+      <div class="t">DESIGN.md — the spec</div>
+      <div class="d">Architecture recommendation, SQLite DDL, WebSocket protocol,
+      feature→implementation map, milestones M0–M5, decision register.</div>
+      <div class="m">design/DESIGN.md</div>
+    </a>
+    <a class="card" href="bridge/finder.py">
+      <div class="t">bridge/finder.py — BLE bridge seed</div>
+      <div class="d">Local bleak scanner for Safari/Firefox fallback: advertisers,
+      RSSI, online ping per device.</div>
+      <div class="m">pip install bleak · python bridge/finder.py</div>
+    </a>
+    <a class="card" href="https://github.com/nygma-8/Nearlink">
+      <div class="t">Source on GitHub</div>
+      <div class="d">nygma-8/Nearlink — this repository. Mockups are self-contained
+      HTML; open them straight from GitHub's preview too.</div>
+      <div class="m">github.com/nygma-8/Nearlink</div>
+    </a>
+  </div>
+
+  <footer>
+    Nearlink · design stage · light slate + deep teal · Bricolage Grotesque / DM Sans / JetBrains Mono
+  </footer>
+</div>
+</body>
+</html>

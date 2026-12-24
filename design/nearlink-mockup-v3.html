@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearlink — design mockup v3 (nRF-style Bluetooth tab)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6; --topbar:#e7edf4; --card:#ffffff; --ink:#182430; --muted:#54636f; --faint:#77848f;
+  --line:#dde4ec; --line-strong:#c7d1dc;
+  --teal:#0e6f66; --teal-deep:#0a544d; --teal-soft:#e2efed; --teal-ink:#0b4f48;
+  --amber:#b45309; --amber-soft:#fbf1e3;
+  --off-dot:#9aa7b4; --danger:#b3403a;
+  --r-lg:14px; --r-md:10px; --r-sm:7px;
+  --shadow:0 1px 2px rgba(24,36,48,.05),0 10px 28px -14px rgba(24,36,48,.16);
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+h1,h2{font-family:var(--display);margin:0}
+h2{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+button{font-family:var(--body);font-size:14px;cursor:pointer}
+.btn{border:1px solid var(--line-strong);background:var(--card);color:var(--ink);border-radius:var(--r-sm);padding:8px 14px;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--teal);color:var(--teal-deep)}
+.btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.btn-warn{border-color:#d9a05b;color:var(--amber);background:var(--amber-soft)}
+.btn-warn:hover{border-color:var(--amber)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:active{transform:translateY(1px)}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.chip-sample{border-style:dashed;color:#6e7c89}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+
+/* ---------- intro overlay (Find Hub pattern: art → heading → actions) ---------- */
+#intro{position:fixed;inset:0;z-index:50;background:#101d26;color:#e8eef3;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .45s,visibility .45s;overflow:auto}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.glow{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
+.glow.g1{width:520px;height:520px;left:-120px;top:-140px;background:radial-gradient(circle,rgba(20,120,110,.55),transparent 65%)}
+.glow.g2{width:460px;height:460px;right:-100px;bottom:-120px;background:radial-gradient(circle,rgba(72,102,140,.45),transparent 65%);animation-delay:-8s}
+@keyframes drift{to{transform:translate(46px,-34px) scale(1.12)}}
+.intro-card{position:relative;max-width:480px;width:100%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:30px 34px 26px;backdrop-filter:blur(6px);margin:auto}
+.intro-art{display:flex;justify-content:center;margin-bottom:6px}
+.intro-word{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.14em;color:#fff;text-align:center}
+.intro-word em{font-style:normal;color:#5ec4b7}
+.intro-tag{color:#9fb2bf;font-size:14px;margin:6px 0 20px;text-align:center}
+.consent-title{font-size:12px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#7fa39d;margin-bottom:8px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.crow .lab{font-weight:500;font-size:14px;color:#e8eef3}
+.crow .sub{font-size:12px;color:#8fa2af;margin-top:1px}
+.sw{position:relative;width:40px;height:22px;flex:none}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sw .tr{position:absolute;inset:0;border-radius:999px;background:#3a4c59;transition:background .18s}
+.sw .tr::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfd9e0;transition:transform .18s}
+.sw input:checked + .tr{background:var(--teal)}
+.sw input:checked + .tr::after{transform:translateX(18px);background:#fff}
+.sw input:disabled + .tr{opacity:.5}
+.intro-actions{display:flex;gap:10px;margin-top:20px}
+.intro-actions .btn-primary{flex:1;padding:11px}
+.intro-actions .btn{background:transparent;border-color:rgba(255,255,255,.25);color:#c6d3db}
+.intro-actions .btn:hover{border-color:#5ec4b7;color:#5ec4b7}
+.intro-actions .btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.intro-actions .btn-primary:hover{background:#5ec4b7;border-color:#5ec4b7;color:#101d26}
+.intro-note{font-size:12px;color:#7d909d;margin-top:12px;text-align:center}
+
+/* ---------- top bar (Find Hub: logo left, utility actions right) ---------- */
+header.top{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--topbar);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top-actions{display:flex;gap:8px;align-items:center;flex:none}
+@media (max-width:920px){.chip-sample{display:none}}
+@media (max-width:780px){#consent-chip{display:none}}
+.wordmark{font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:.12em}
+.wordmark em{font-style:normal;color:var(--teal)}
+.spacer{flex:1}
+
+/* ---------- shell: left rail + stage (Find Hub structure) ---------- */
+.shell{display:flex;min-height:calc(100vh - 57px)}
+nav.rail{width:84px;flex:none;padding:16px 10px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line);background:var(--bg)}
+.rail-btn{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 8px;border-radius:14px;border:none;background:transparent;color:var(--muted);position:relative}
+.rail-btn svg{width:22px;height:22px}
+.rail-btn .lbl{font-size:10.5px;font-weight:500;letter-spacing:.01em}
+.rail-btn:hover{background:#e2e9f0;color:var(--ink)}
+.rail-btn.active{background:var(--teal-soft);color:var(--teal-deep)}
+.rail-btn.active .lbl{font-weight:700}
+.rail-badge{position:absolute;top:6px;right:14px;min-width:16px;height:16px;line-height:16px;text-align:center;background:var(--amber);color:#fff;border-radius:999px;font-size:10px;font-family:var(--mono)}
+.stage{flex:1;min-width:0;padding:22px 24px 60px;max-width:1060px}
+.panel-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+
+/* ---------- devices: split list card + map card (Find Hub main+map) ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.devs-card{overflow:hidden}
+.dev-row{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);transition:background .12s}
+.dev-row:last-child{border-bottom:none}
+.dev-row:hover{background:#f6f9fb}
+.dev-ic{width:38px;height:38px;flex:none;border-radius:10px;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal-deep)}
+.dev-ic svg{width:18px;height:18px}
+.dev-name{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--off-dot);flex:none;display:inline-block}
+.dot.on{background:var(--teal);box-shadow:0 0 0 3px rgba(14,111,102,.15)}
+.dot.on.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(14,111,102,.07)}}
+.dev-sub{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:2px}
+.dev-metrics{margin-left:auto;text-align:right;flex:none}
+.metric-line{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.metric-line small{color:var(--teal)}
+.metric-line .f{color:var(--faint)}
+.qbars{display:inline-flex;gap:3px;align-items:flex-end;height:14px;margin-left:6px;vertical-align:-2px}
+.qbars i{width:4px;background:#d4dde5;border-radius:1.5px}
+.qbars i:nth-child(1){height:4px}.qbars i:nth-child(2){height:7px}.qbars i:nth-child(3){height:10px}.qbars i:nth-child(4){height:14px}
+.qbars.on i.f{background:var(--teal)}
+.foot-note{font-size:12.5px;color:var(--faint);margin-top:14px;font-family:var(--mono)}
+
+/* map card */
+.map-card{position:relative;overflow:hidden;padding:0;min-height:420px}
+.map-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fbfcfe}
+.map-title{font-weight:700;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden;margin-left:auto}
+.seg button{border:none;background:#fff;padding:5px 12px;font-size:12px;color:var(--muted)}
+.seg button.on{background:var(--teal);color:#fff;font-weight:700}
+.map-body{position:relative;height:360px;background:#e6edf1}
+.map-body svg{position:absolute;inset:0;width:100%;height:100%}
+.map-ctrl{position:absolute;right:12px;bottom:34px;display:flex;flex-direction:column;gap:6px}
+.map-ctrl button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;font-size:16px;line-height:1;color:var(--ink);box-shadow:0 1px 3px rgba(24,36,48,.12)}
+.map-ctrl button:hover{border-color:var(--teal);color:var(--teal-deep)}
+.map-locate{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(24,36,48,.12)}
+.map-locate svg{width:15px;height:15px;color:var(--muted)}
+.map-attr{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:4px 10px;font-size:10px;font-family:var(--mono);color:var(--faint);background:rgba(255,255,255,.75);backdrop-filter:blur(2px)}
+.map-scale{position:absolute;left:12px;bottom:34px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.map-scale::before{content:"";display:block;width:56px;height:4px;border:1px solid var(--muted);border-top:none;margin-bottom:2px}
+
+/* empty state (Find Hub intro pattern, inside workspace) */
+.empty-state{padding:34px 30px 30px;text-align:center;display:none}
+.empty-state.show{display:block}
+.empty-state h2{font-size:20px;max-width:420px;margin:18px auto 8px;line-height:1.3}
+.empty-state .sub{color:var(--muted);font-size:14px;max-width:440px;margin:0 auto 20px}
+.empty-actions{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.link-cta{display:inline-flex;align-items:center;gap:5px;color:var(--teal-deep);font-weight:500;font-size:14px;text-decoration:none;border-bottom:1px solid transparent}
+.link-cta:hover{border-bottom-color:var(--teal)}
+.link-cta svg{width:13px;height:13px}
+.empty-note{font-size:12px;color:var(--faint);font-family:var(--mono);margin-top:18px}
+
+/* ---------- bluetooth ---------- */
+.bt-consent{padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.bt-consent p{margin:0;font-size:13.5px;color:var(--muted);max-width:600px}
+.bt-row{display:grid;grid-template-columns:1.45fr 1fr .8fr .6fr auto;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);align-items:center;opacity:0;transform:translateY(5px);transition:opacity .35s,transform .35s}
+.bt-row.show{opacity:1;transform:none}
+.bt-row:last-child{border-bottom:none}
+.bt-name{font-weight:500;font-size:14px}
+.bt-name small{display:block;color:var(--faint);font-size:11.5px;font-family:var(--mono)}
+.rssi{font-family:var(--mono);font-size:13px}
+.range{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;justify-self:start}
+.range.close{background:var(--teal-soft);color:var(--teal-ink)}
+.range.mid{background:#e8edf2;color:var(--muted)}
+.range.far{background:#f1f3f5;color:var(--faint)}
+.seen{font-family:var(--mono);font-size:12px;color:var(--faint)}
+.bt-empty{padding:26px 18px;text-align:center;color:var(--faint);font-size:13.5px}
+
+/* nRF-style inspector (v3) */
+.bt-row .spark{display:block;width:92px;height:24px;margin-top:2px}
+.inspect-btn{padding:5px 11px;font-size:12.5px;justify-self:end}
+.inspector{margin-top:16px;overflow:hidden}
+.insp-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:#fbfcfe}
+.insp-name{font-family:var(--display);font-weight:700;font-size:16px}
+.conn-chip{font-family:var(--mono);font-size:11px;padding:3px 10px;border-radius:999px;background:#e8edf2;color:var(--muted);white-space:nowrap}
+.conn-chip.connected{background:var(--teal-soft);color:var(--teal-ink);font-weight:600}
+.insp-grid{display:grid;grid-template-columns:1fr 1.2fr}
+@media (max-width:860px){.insp-grid{grid-template-columns:1fr}
+  .insp-col + .insp-col{border-left:none;border-top:1px solid var(--line)}}
+.insp-col{padding:16px 18px}
+.insp-col + .insp-col{border-left:1px solid var(--line)}
+.insp-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.adv-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:12px}
+.adv-row .k{color:var(--muted);flex:none}
+.adv-row .v{text-align:right;word-break:break-all}
+.gatt-svc{margin-bottom:14px}
+.gatt-svc .svc{font-weight:700;font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.gatt-svc .uuid{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:400}
+.char{display:flex;align-items:center;gap:8px;padding:7px 0 7px 18px;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:12px;flex-wrap:wrap}
+.char .val{margin-left:auto;color:var(--teal-deep);font-weight:600}
+.char button{padding:2px 9px;font-size:11px;border-radius:6px}
+.char button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.gatt-note{font-size:13px;color:var(--muted);padding:10px 0}
+#insp-graph svg{width:100%;height:110px;background:#fbfcfe;border:1px solid var(--line);border-radius:8px}
+
+/* ---------- check-in ---------- */
+.ci-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:start}
+@media (max-width:820px){.ci-grid{grid-template-columns:1fr}}
+.composer{padding:18px}
+.composer label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+.composer label:first-child{margin-top:0}
+.composer select,.composer input[type=text]{width:100%;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:9px 11px;font-family:var(--body);font-size:14px;background:#fff;color:var(--ink)}
+.composer select:focus,.composer input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+.composer .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.log{padding:6px 0;max-height:430px;overflow:auto}
+.msg{padding:12px 18px;border-bottom:1px solid var(--line)}
+.msg:last-child{border-bottom:none}
+.msg .meta{font-family:var(--mono);font-size:11px;color:var(--faint);display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.msg .kind{padding:1px 7px;border-radius:999px;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.kind.message{background:var(--teal-soft);color:var(--teal-ink)}
+.kind.warning{background:var(--amber-soft);color:var(--amber)}
+.kind.ring{background:#e8edf2;color:var(--muted)}
+.msg .body{font-size:14px}
+.msg .ackline{font-size:12px;color:var(--muted);margin-top:5px;font-family:var(--mono)}
+.msg .ackline .ok{color:var(--teal)}
+.msg .ackline .pend{color:var(--faint)}
+.ack-btn{margin-top:8px}
+.ack-btn.done{border-color:var(--teal);color:var(--teal-deep);background:var(--teal-soft)}
+.contacts{padding:18px;margin-top:18px}
+.contacts h2{font-size:15px;margin-bottom:4px}
+.contacts .sub{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.ct-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.ct-row .nm{font-weight:700;font-size:13.5px;min-width:110px}
+.ct-row .num{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.ct-row .sp{flex:1}
+
+/* ---------- share modal ---------- */
+#share{position:fixed;inset:0;z-index:60;background:rgba(16,29,38,.5);display:none;align-items:center;justify-content:center;padding:20px}
+#share.open{display:flex}
+.share-card{background:var(--card);border-radius:16px;max-width:640px;width:100%;padding:26px;box-shadow:0 24px 60px -20px rgba(16,29,38,.45)}
+.share-card h2{font-size:18px;margin-bottom:4px}
+.share-sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.share-grid{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start}
+@media (max-width:560px){.share-grid{grid-template-columns:1fr}}
+.qr-box{border:1px solid var(--line);border-radius:var(--r-md);padding:10px;background:#fff}
+.qr-box figcaption{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:center;margin-top:8px}
+.link-row{display:flex;gap:8px}
+.link-row input{flex:1;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:9px 11px;font-family:var(--mono);font-size:13px;color:var(--ink);background:#f8fafb}
+.cover-note{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin:8px 0 6px}
+.covers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cover{aspect-ratio:16/9;border-radius:var(--r-md);position:relative;overflow:hidden;cursor:pointer;border:2px solid transparent;outline:1px solid var(--line)}
+.cover.selected{border-color:var(--teal)}
+.cover .tag{position:absolute;left:10px;bottom:8px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.1em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.cover.sunset{background:linear-gradient(180deg,#f8c97e 0%,#f0956a 42%,#96536f 76%,#43325a 100%)}
+.cover.sunset::after{content:"";position:absolute;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffe9bd 0%,#ffc46b 60%,rgba(255,196,107,0) 72%);left:50%;top:34%;transform:translate(-50%,-50%)}
+.cover.slate{background:linear-gradient(155deg,#31424f 0%,#16232e 100%)}
+.cover.slate::after{content:"";position:absolute;left:12%;right:12%;top:58%;height:2px;background:linear-gradient(90deg,transparent,#4fb3a5,transparent)}
+.cover .cname{position:absolute;top:8px;left:10px;font-size:10.5px;font-family:var(--mono);color:rgba(255,255,255,.85);letter-spacing:.06em}
+.share-close{margin-top:18px;text-align:right}
+
+@media (max-width:640px){
+  nav.rail{width:64px}
+  .rail-btn .lbl{font-size:9.5px}
+  .stage{padding:16px 12px 50px}
+}
+@media (prefers-reduced-motion:reduce){
+  .glow,.dot.on.pulse{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ INTRO (Find Hub pattern: art → heading → one action) ============ -->
+<div id="intro">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="intro-card">
+    <div class="intro-art">
+      <svg width="150" height="110" viewBox="0 0 150 110" fill="none" aria-hidden="true">
+        <circle cx="75" cy="52" r="34" fill="#0e6f66"/>
+        <circle cx="75" cy="52" r="34" fill="url(#ig)" fill-opacity=".35"/>
+        <path d="M75 34c-8.8 0-16 7-16 15.7 0 11.8 16 26.3 16 26.3s16-14.5 16-26.3C91 41 83.8 34 75 34zm0 21.5a5.9 5.9 0 1 1 0-11.8 5.9 5.9 0 0 1 0 11.8z" fill="#101d26"/>
+        <circle cx="30" cy="30" r="13" fill="#2c8a7e"/>
+        <circle cx="30" cy="26" r="4.6" fill="#dff0ed"/>
+        <path d="M21.5 38a8.5 8.5 0 0 1 17 0v2h-17v-2z" fill="#dff0ed"/>
+        <circle cx="121" cy="34" r="13" fill="#5c6b7a"/>
+        <circle cx="121" cy="30" r="4.6" fill="#e8eef3"/>
+        <path d="M112.5 42a8.5 8.5 0 0 1 17 0v2h-17v-2z" fill="#e8eef3"/>
+        <circle cx="112" cy="82" r="13" fill="#d9a05b"/>
+        <circle cx="112" cy="78" r="4.6" fill="#fbf1e3"/>
+        <path d="M103.5 90a8.5 8.5 0 0 1 17 0v2h-17v-2z" fill="#fbf1e3"/>
+        <path d="M33 78l2.2 4.6 4.6 2.2-4.6 2.2L33 91.6l-2.2-4.6-4.6-2.2 4.6-2.2L33 78z" fill="#5ec4b7"/>
+        <circle cx="52" cy="92" r="3" fill="#3a4c59"/>
+        <circle cx="62" cy="97" r="2" fill="#3a4c59"/>
+        <defs><radialGradient id="ig" cx=".35" cy=".3" r="1"><stop stop-color="#5ec4b7"/><stop offset="1" stop-color="#0e6f66" stop-opacity="0"/></radialGradient></defs>
+      </svg>
+    </div>
+    <div class="intro-word">NEAR<em>LINK</em></div>
+    <div class="intro-tag">A quiet room for your devices. Nothing here is tracked until you allow it.</div>
+    <div class="consent-title">Before you enter — what the room can see</div>
+    <div class="crow">
+      <div><div class="lab">Online status</div><div class="sub">Online / offline, always on — it is the point of the app</div></div>
+      <span class="sw"><input type="checkbox" checked disabled><span class="tr"></span></span>
+    </div>
+    <div class="crow">
+      <div><div class="lab">Battery level</div><div class="sub">Reported by supported browsers only</div></div>
+      <span class="sw"><input type="checkbox" checked><span class="tr"></span></span>
+    </div>
+    <div class="crow">
+      <div><div class="lab">Approximate location</div><div class="sub">Powers the map pins &amp; distance · coarse, never exact</div></div>
+      <span class="sw"><input type="checkbox"><span class="tr"></span></span>
+    </div>
+    <div class="crow">
+      <div><div class="lab">Bluetooth discovery</div><div class="sub">Scans only while you press Start on the Bluetooth tab</div></div>
+      <span class="sw"><input type="checkbox" checked><span class="tr"></span></span>
+    </div>
+    <div class="crow">
+      <div><div class="lab">Phone number</div><div class="sub">Optional, added per device — unlocks Call &amp; SMS</div></div>
+      <span class="sw"><input type="checkbox"><span class="tr"></span></span>
+    </div>
+    <div class="intro-actions">
+      <button class="btn btn-primary" id="enter">Enter Nearlink</button>
+      <button class="btn" id="skip">Skip intro</button>
+    </div>
+    <div class="intro-note">Skip enters with minimal sharing (online status only). Change anytime from the consent chip.</div>
+  </div>
+</div>
+
+<!-- ============ TOP BAR ============ -->
+<header class="top">
+  <div class="wordmark">NEAR<em>LINK</em></div>
+  <span class="chip">Room NL-7K2C</span>
+  <span class="chip" id="consent-chip">3 of 5 on</span>
+  <span class="chip chip-sample">sample data</span>
+  <div class="spacer"></div>
+  <div class="top-actions">
+    <button class="btn" id="ring-room">Ring room</button>
+    <button class="btn" id="replay">↺ intro</button>
+    <button class="btn btn-primary" id="share-btn">Share room</button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- ============ LEFT RAIL (Find Hub structure) ============ -->
+  <nav class="rail" aria-label="Sections">
+    <button class="rail-btn active" data-tab="devices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="12" height="9" rx="1.5"/><line x1="2" y1="17.5" x2="16" y2="17.5"/><rect x="16.5" y="8" width="5.5" height="11" rx="1.5"/></svg>
+      <span class="lbl">Devices</span>
+    </button>
+    <button class="rail-btn" data-tab="bluetooth">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>
+      <span class="lbl">Bluetooth</span>
+    </button>
+    <button class="rail-btn" data-tab="checkin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span class="lbl">Check-In</span>
+      <span class="rail-badge" id="ack-badge">1</span>
+    </button>
+  </nav>
+
+  <main class="stage">
+    <!-- ============ DEVICES ============ -->
+    <section class="panel" id="tab-devices">
+      <div class="panel-head">
+        <h2>Devices</h2>
+        <span class="muted" style="font-size:13px">3 paired · 2 online now</span>
+        <div style="flex:1"></div>
+        <button class="btn" id="empty-demo">Demo: empty room</button>
+      </div>
+
+      <div class="split" id="devs-split">
+        <!-- list card -->
+        <div class="card devs-card">
+          <div class="dev-row">
+            <span class="dev-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg></span>
+            <div>
+              <div class="dev-name">My phone <span class="dot on pulse"></span></div>
+              <div class="dev-sub">Android 15 · Chrome · online 2s ago</div>
+            </div>
+            <div class="dev-metrics">
+              <div class="metric-line">64% <small>charging</small> · 18 ms<span class="qbars on"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></span></div>
+              <div class="metric-line">1.4 km <span class="f">± 120 m</span></div>
+            </div>
+          </div>
+          <div class="dev-row">
+            <span class="dev-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="11" rx="1.5"/><line x1="2" y1="19.5" x2="22" y2="19.5"/></svg></span>
+            <div>
+              <div class="dev-name">My laptop <span class="dot on"></span></div>
+              <div class="dev-sub">Windows 11 · Edge · online 4s ago</div>
+            </div>
+            <div class="dev-metrics">
+              <div class="metric-line">78% · 12 ms<span class="qbars on"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span></div>
+              <div class="metric-line">0.3 km <span class="f">± 40 m</span></div>
+            </div>
+          </div>
+          <div class="dev-row">
+            <span class="dev-ic" style="background:#eceff2;color:var(--faint)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg></span>
+            <div>
+              <div class="dev-name">Family tablet <span class="dot"></span></div>
+              <div class="dev-sub">iPadOS · Safari · offline since 14:05</div>
+            </div>
+            <div class="dev-metrics">
+              <div class="metric-line faint">41% · —</div>
+              <div class="metric-line faint">location off</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- map card (Find Hub map panel) -->
+        <div class="card map-card">
+          <div class="map-head">
+            <span class="map-title">Location room</span>
+            <span class="seg"><button class="on">Map</button><button id="seg-sat">Satellite</button></span>
+          </div>
+          <div class="map-body" id="map-body">
+            <svg viewBox="0 0 520 360" preserveAspectRatio="xMidYMid slice" aria-label="Stylised map with device pins">
+              <rect width="520" height="360" fill="#e6edf1"/>
+              <path d="M-20 90 Q90 40 200 84 T430 70 Q520 60 560 100 L560 -20 L-20 -20 Z" fill="#d9e4dd"/>
+              <path d="M-20 250 Q120 210 240 258 T560 240 L560 380 L-20 380 Z" fill="#d9e4dd"/>
+              <path d="M60 130 Q160 110 250 150 T470 140" stroke="#cdd8d2" stroke-width="3" fill="none"/>
+              <path d="M120 320 Q220 280 330 300 T540 280" stroke="#cdd8d2" stroke-width="3" fill="none"/>
+              <circle cx="90" cy="290" r="3" fill="#b9cbc2"/>
+              <!-- you marker -->
+              <g><path d="M272 160l8 8-8 8-8-8z" fill="#182430"/><text x="286" y="172" font-family="DM Sans,sans-serif" font-size="11" fill="#182430" font-weight="700">you</text></g>
+              <!-- laptop: 0.3 km, tight ring -->
+              <g><circle cx="238" cy="212" r="17" fill="rgba(14,111,102,.08)" stroke="#0e6f66" stroke-opacity=".45"/><circle cx="238" cy="212" r="24" fill="none" stroke="#0e6f66" stroke-opacity=".3" stroke-dasharray="3 4"/><circle cx="238" cy="212" r="7" fill="#0e6f66" stroke="#fff" stroke-width="2"/></g>
+              <!-- phone: 1.4 km, wider ring + margin ring -->
+              <g><circle cx="352" cy="120" r="52" fill="rgba(14,111,102,.06)" stroke="#0e6f66" stroke-opacity=".45"/><circle cx="352" cy="120" r="62" fill="none" stroke="#0e6f66" stroke-opacity=".28" stroke-dasharray="3 4"/><circle cx="352" cy="120" r="7" fill="#0e6f66" stroke="#fff" stroke-width="2"/></g>
+              <!-- tablet: offline, location off -->
+              <g><circle cx="128" cy="286" r="30" fill="none" stroke="#9aa7b4" stroke-opacity=".5" stroke-dasharray="3 4"/><circle cx="128" cy="286" r="7" fill="#9aa7b4" stroke="#fff" stroke-width="2"/></g>
+              <!-- labels -->
+              <g font-family="JetBrains Mono,monospace" font-size="10.5">
+                <rect x="300" y="84" rx="9" width="104" height="20" fill="#fff" stroke="#dde4ec"/><text x="308" y="98" fill="#182430">My phone · 1.4 km</text>
+                <rect x="196" y="238" rx="9" width="96" height="20" fill="#fff" stroke="#dde4ec"/><text x="204" y="252" fill="#182430">Laptop · 0.3 km</text>
+                <rect x="166" y="300" rx="9" width="112" height="20" fill="#fff" stroke="#dde4ec"/><text x="174" y="314" fill="#77848f">Tablet · loc off</text>
+              </g>
+            </svg>
+            <span class="map-locate" title="Centre on me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></span>
+            <div class="map-ctrl"><button>+</button><button>−</button></div>
+            <div class="map-scale">500 m</div>
+            <div class="map-attr"><span>Pins = haversine from your last shared fix</span><span>Map data © Nearlink · Terms</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- empty state (Find Hub intro pattern) -->
+      <div class="card empty-state" id="devs-empty">
+        <svg width="210" height="150" viewBox="0 0 150 110" fill="none" style="margin:6px auto 0;display:block" aria-hidden="true">
+          <circle cx="75" cy="52" r="34" fill="#e2efed"/>
+          <path d="M75 34c-8.8 0-16 7-16 15.7 0 11.8 16 26.3 16 26.3s16-14.5 16-26.3C91 41 83.8 34 75 34zm0 21.5a5.9 5.9 0 1 1 0-11.8 5.9 5.9 0 0 1 0 11.8z" fill="#0e6f66"/>
+          <circle cx="30" cy="30" r="13" fill="#b9d8d3"/>
+          <circle cx="30" cy="26" r="4.6" fill="#fff"/><path d="M21.5 38a8.5 8.5 0 0 1 17 0v2h-17v-2z" fill="#fff"/>
+          <circle cx="121" cy="34" r="13" fill="#cfd8e0"/>
+          <circle cx="121" cy="30" r="4.6" fill="#fff"/><path d="M112.5 42a8.5 8.5 0 0 1 17 0v2h-17v-2z" fill="#fff"/>
+          <circle cx="112" cy="82" r="13" fill="#ecd9bd"/>
+          <circle cx="112" cy="78" r="4.6" fill="#fff"/><path d="M103.5 90a8.5 8.5 0 0 1 17 0v2h-17v-2z" fill="#fff"/>
+          <path d="M33 78l2.2 4.6 4.6 2.2-4.6 2.2L33 91.6l-2.2-4.6-4.6-2.2 4.6-2.2L33 78z" fill="#5ec4b7"/>
+        </svg>
+        <h2>You'll see your devices here when they join this room</h2>
+        <p class="sub">Pair by QR code, room link or code — then live status, battery, latency and distance appear here and on the map.</p>
+        <div class="empty-actions">
+          <button class="btn btn-primary" id="pair-btn">Pair your first device</button>
+          <a class="link-cta" href="#" onclick="return false">Manage sharing settings
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+        <div class="empty-note">nothing is shared until a device joins · consent chip shows what's on</div>
+      </div>
+
+      <div class="foot-note">heartbeat every 15 s · marked offline after 45 s of silence · latency = WebSocket round-trip · distance rings show ± accuracy margin</div>
+    </section>
+
+    <!-- ============ BLUETOOTH ============ -->
+    <section class="panel" id="tab-bluetooth" hidden>
+      <div class="panel-head"><h2>Bluetooth</h2><span class="muted" style="font-size:13px">nearby advertising devices · opt-in</span></div>
+      <div class="card bt-consent">
+        <p><strong style="color:var(--ink)">Nothing scans until you say so.</strong> Discovery uses the browser's Bluetooth permission and only runs while you keep this tab open. Range is a rough estimate from advertising signal strength — ± one room, not ± one metre.</p>
+        <button class="btn btn-primary" id="start-scan">Start scanning</button>
+      </div>
+      <div class="card" id="bt-list">
+        <div class="bt-empty" id="bt-empty">No scan running. Press <strong>Start scanning</strong> to look for gadgets nearby.</div>
+        <div id="bt-rows">
+          <div class="bt-row" data-key="temp">
+            <div class="bt-name">TempSensor-7A3<small>nRF52 dev board · BLE · owned by you</small></div>
+            <div><div class="rssi">−60 dBm</div><span class="spark"></span></div>
+            <span class="range close">Close</span><div class="seen">2s ago</div>
+            <button class="btn inspect-btn" data-key="temp">Inspect</button>
+          </div>
+          <div class="bt-row" data-key="xm5">
+            <div class="bt-name">WH-1000XM5<small>headphones · classic BT, BLE for pairing</small></div>
+            <div><div class="rssi">−52 dBm</div><span class="spark"></span></div>
+            <span class="range close">Close</span><div class="seen">2s ago</div>
+            <button class="btn inspect-btn" data-key="xm5">Inspect</button>
+          </div>
+          <div class="bt-row" data-key="unnamed">
+            <div class="bt-name">Unnamed gadget<small>advertising, no name in packet</small></div>
+            <div><div class="rssi">−67 dBm</div><span class="spark"></span></div>
+            <span class="range mid">In range</span><div class="seen">6s ago</div>
+            <button class="btn inspect-btn" data-key="unnamed">Inspect</button>
+          </div>
+          <div class="bt-row" data-key="fitbit">
+            <div class="bt-name">Fitbit Charge 6<small>wearable · BLE</small></div>
+            <div><div class="rssi">−78 dBm</div><span class="spark"></span></div>
+            <span class="range mid">In range</span><div class="seen">11s ago</div>
+            <button class="btn inspect-btn" data-key="fitbit">Inspect</button>
+          </div>
+          <div class="bt-row" data-key="tile">
+            <div class="bt-name">Tile Mate<small>tracker</small></div>
+            <div><div class="rssi">−88 dBm</div><span class="spark"></span></div>
+            <span class="range far">Far / edge</span><div class="seen">30s ago</div>
+            <button class="btn inspect-btn" data-key="tile">Inspect</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card inspector" id="inspector" style="display:none">
+        <div class="insp-head">
+          <div><span class="insp-name" id="insp-name"></span><div class="dev-sub" id="insp-sub"></div></div>
+          <span class="conn-chip" id="insp-conn">advertising · not connected</span>
+          <div style="flex:1"></div>
+          <button class="btn btn-primary" id="insp-connect">Connect (Web Bluetooth)</button>
+          <button class="btn" id="insp-close">Close</button>
+        </div>
+        <div class="insp-grid">
+          <div class="insp-col">
+            <div class="insp-h">RSSI over time — nRF-style graph</div>
+            <div id="insp-graph"></div>
+            <div class="insp-h" style="margin-top:16px">Advertisement data (parsed)</div>
+            <div id="insp-adv"></div>
+          </div>
+          <div class="insp-col">
+            <div class="insp-h">GATT services &amp; characteristics</div>
+            <div id="insp-gatt"></div>
+          </div>
+        </div>
+      </div>
+      <div class="foot-note">buckets: Close &gt; −60 dBm · In range −60…−85 dBm · Far &lt; −85 dBm.<br>
+      nRF Connect for Mobile parity: scan ✓ · advertisement parsing ✓ · RSSI graph ✓ · connect + read/write/notify ✓ (Web Bluetooth, Chromium) · DFU / peripheral mode / simultaneous connections / classic-BT profiles → local bridge (bleak) only.</div>
+    </section>
+
+    <!-- ============ CHECK-IN ============ -->
+    <section class="panel" id="tab-checkin" hidden>
+      <div class="panel-head"><h2>Check-In</h2><span class="muted" style="font-size:13px">messages, warnings &amp; ring alerts with acknowledgements</span></div>
+      <div class="ci-grid">
+        <div>
+          <div class="card composer">
+            <label for="target">Send to</label>
+            <select id="target">
+              <option>Everyone in the room</option>
+              <option>My phone</option>
+              <option>My laptop</option>
+              <option>Family tablet</option>
+            </select>
+            <label for="msg">Message</label>
+            <input type="text" id="msg" placeholder="Dinner at 7?">
+            <div class="acts">
+              <button class="btn btn-primary" id="send-msg">Send message</button>
+              <button class="btn btn-warn" id="send-warn">Send warning</button>
+              <button class="btn" id="send-ring">Ring device</button>
+            </div>
+          </div>
+          <div class="card contacts">
+            <h2>Call &amp; SMS</h2>
+            <div class="sub">Shown only for devices whose owner added a phone number.</div>
+            <div class="ct-row"><span class="nm">My phone</span><span class="num">+254 712 000 000</span><span class="sp"></span><a class="btn" style="text-decoration:none" href="tel:+254712000000">Call</a><a class="btn" style="text-decoration:none" href="sms:+254712000000">SMS</a></div>
+            <div class="ct-row"><span class="nm">My laptop</span><span class="num faint">no number added</span></div>
+          </div>
+        </div>
+        <div class="card log">
+          <div class="msg">
+            <div class="meta">14:02 <span class="kind message">message</span> you → everyone</div>
+            <div class="body">Dinner at 7?</div>
+            <div class="ackline"><span class="ok">✓ seen</span> My phone · My laptop &nbsp; <span class="pend">· pending: Family tablet</span></div>
+          </div>
+          <div class="msg">
+            <div class="meta">13:47 <span class="kind warning">warning</span> you → My phone</div>
+            <div class="body">Battery low — charger in the kitchen.</div>
+            <div class="ackline"><span class="ok">✓ acknowledged 13:49</span></div>
+          </div>
+          <div class="msg">
+            <div class="meta">13:31 <span class="kind ring">ring</span> you → My laptop</div>
+            <div class="body">Audible ring alert, 3 pulses.</div>
+            <button class="btn ack-btn" data-msg="ring">Acknowledge</button>
+          </div>
+          <div class="msg">
+            <div class="meta">12:58 <span class="kind message">message</span> Family tablet → you</div>
+            <div class="body">Back online — school wifi dropped out.</div>
+            <div class="ackline"><span class="ok">✓ read 13:00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ SHARE MODAL ============ -->
+<div id="share">
+  <div class="share-card">
+    <h2>Share this room</h2>
+    <div class="share-sub">Anyone with the link or QR can join as a viewer or pair a device.</div>
+    <div class="share-grid">
+      <figure class="qr-box" style="margin:0">
+        <div id="qr" style="width:130px;height:130px"></div>
+        <figcaption>QR generated from the room link</figcaption>
+      </figure>
+      <div>
+        <div class="link-row">
+          <input type="text" id="room-link" value="https://nearlink.app/r/NL-7K2C" readonly>
+          <button class="btn" id="copy-link">Copy</button>
+        </div>
+        <div class="cover-note" style="margin-top:16px">Link cover (16:9) used in shared previews —</div>
+        <div class="cover-note" id="cover-note" style="margin:-2px 0 10px;color:var(--teal-ink)">Previews will use: Coastal Sunset</div>
+        <div class="covers">
+          <div class="cover sunset selected" data-name="Coastal Sunset"><span class="cname">NEARLINK · NL-7K2C</span><span class="tag">COASTAL SUNSET</span></div>
+          <div class="cover slate" data-name="Minimal Slate"><span class="cname">NEARLINK · NL-7K2C</span><span class="tag">MINIMAL SLATE</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="share-close"><button class="btn" id="share-close">Close</button></div>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+
+/* rail tabs */
+$$('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+  $$('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+  ['devices','bluetooth','checkin'].forEach(t=>{$('#tab-'+t).hidden = t!==btn.dataset.tab;});
+}));
+
+/* intro */
+const intro=$('#intro');
+$('#enter').onclick=()=>intro.classList.add('gone');
+$('#skip').onclick=()=>intro.classList.add('gone');
+$('#replay').onclick=()=>intro.classList.remove('gone');
+function consentCount(){return [...$$('#intro input[type=checkbox]')].filter(c=>c.checked).length}
+function syncChip(){$('#consent-chip').textContent=consentCount()+' of 5 on';}
+$$('#intro input').forEach(c=>c.addEventListener('change',syncChip));
+syncChip();
+
+/* ring room (Find Hub "Remote Lock" style utility action) */
+$('#ring-room').onclick=function(){
+  const t=this.textContent;this.textContent='Ringing…';this.disabled=true;
+  setTimeout(()=>{this.textContent=t;this.disabled=false;},1500);
+};
+
+/* empty-room demo (Find Hub empty-state pattern) */
+$('#empty-demo').onclick=function(){
+  const empty=$('#devs-empty').classList.toggle('show');
+  $('#devs-split').style.display = empty ? 'none' : '';
+  this.textContent = empty ? 'Demo: paired room' : 'Demo: empty room';
+};
+
+/* bluetooth scan simulation + nRF-style inspector (v3) */
+const BT_DATA = {
+  temp:{name:'TempSensor-7A3', sub:'nRF52 dev board · BLE · owned by you',
+    rssi:[-58,-61,-57,-60,-63,-59,-58,-61,-60,-62,-59,-60],
+    adv:[['Flags','0x06 · LE General Discoverable'],['TX power','−4 dBm'],
+         ['Manufacturer','Nordic 0x0059 · 04 1E …'],['16-bit UUIDs','0x180A · 0x180F · 0x181C'],
+         ['128-bit UUID','0xF000… Environmental (custom)']],
+    gatt:[
+      {svc:'Generic Access', uuid:'0x1800', chars:[{n:'Device Name', u:'0x2A00', r:'"TempSensor-7A3"'}]},
+      {svc:'Device Information', uuid:'0x180A', chars:[{n:'Manufacturer Name', u:'0x2A29', r:'Nordic Semiconductor'},{n:'Model Number', u:'0x2A24', r:'PCA10010'}]},
+      {svc:'Battery Service', uuid:'0x180F', chars:[{n:'Battery Level', u:'0x2A19', r:'87 %', notify:true}]},
+      {svc:'Environmental (custom)', uuid:'0xF000…', chars:[{n:'Temperature', u:'0x2A1C', r:'23.4 °C', notify:true},{n:'Control Point', u:'0xF001', write:true}]}]},
+  xm5:{name:'WH-1000XM5', sub:'headphones · classic BT, BLE used for pairing only',
+    rssi:[-51,-52,-53,-52,-52,-54,-52,-51,-53,-52],
+    adv:[['Flags','0x06 · LE General Discoverable'],['TX power','0 dBm'],
+         ['16-bit UUIDs','0x1812 · 0x180F'],['Eddystone','—']],
+    gatt:[{svc:'Human Interface (pairing)', uuid:'0x1812', chars:[{n:'Report Map', u:'0x2A4B', r:'pairing only'}]},
+          {svc:'Battery Service', uuid:'0x180F', chars:[{n:'Battery Level', u:'0x2A19', r:'71 %', notify:true}]}],
+    note:'Classic-BT profiles (A2DP/HFP) live outside Web Bluetooth — the local bridge sees them.'},
+  unnamed:{name:'Unnamed gadget', sub:'advertising, no name in packet',
+    rssi:[-66,-68,-67,-69,-67,-66,-68,-67],
+    adv:[['Flags','0x04 · LE Limited Discoverable'],['TX power','not advertised'],
+         ['Manufacturer','—'],['Service UUIDs','0xFEEC… (custom, unknown)']],
+    gatt:null,
+    note:'Advertising-only so far — connect to attempt service discovery (may fail: nothing connectable advertised).'},
+  fitbit:{name:'Fitbit Charge 6', sub:'wearable · BLE',
+    rssi:[-77,-79,-78,-80,-78,-77,-79],
+    adv:[['Flags','0x06'],['TX power','−8 dBm'],['16-bit UUIDs','0x180D · 0x180F'],
+         ['Manufacturer','Fitbit 0x00D5 …']],
+    gatt:[{svc:'Heart Rate', uuid:'0x180D', chars:[{n:'Heart Rate Measurement', u:'0x2A37', r:'72 bpm', notify:true}]},
+          {svc:'Battery Service', uuid:'0x180F', chars:[{n:'Battery Level', u:'0x2A19', r:'54 %'}]}]},
+  tile:{name:'Tile Mate', sub:'tracker · far edge',
+    rssi:[-87,-89,-88,-90,-88,-87,-89],
+    adv:[['Flags','0x06'],['TX power','not advertised'],
+         ['16-bit UUIDs','0xFEC0… (Tile custom)'],['Name','arrives via scan response only']],
+    gatt:null,
+    note:'Weak signal — RSSI noisy at the edge of range; the name only arrives in scan-response packets.'}
+};
+
+function sparkline(vals,w,h){
+  const min=Math.min(...vals),max=Math.max(...vals);
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*(w-4)+2},${h-3-((v-min)/((max-min)||1))*(h-8)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#0e6f66" stroke-width="1.5"/></svg>`;
+}
+
+let curKey=null;
+function populate(key){
+  const d=BT_DATA[key]; curKey=key;
+  $('#insp-name').textContent=d.name;
+  $('#insp-sub').textContent=d.sub;
+  $('#insp-conn').textContent='advertising · not connected';
+  $('#insp-conn').className='conn-chip';
+  $('#insp-graph').innerHTML=sparkline(d.rssi,560,110);
+  $('#insp-adv').innerHTML=d.adv.map(([k,v])=>`<div class="adv-row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  renderGatt(d);
+  $('#inspector').style.display='';
+}
+function renderGatt(d){
+  if(!d.gatt){$('#insp-gatt').innerHTML=`<div class="gatt-note">${d.note||'No GATT services seen yet.'}</div>`;return;}
+  $('#insp-gatt').innerHTML=d.gatt.map(s=>`
+    <div class="gatt-svc">
+      <div class="svc">${s.svc} <span class="uuid">${s.uuid}</span></div>
+      ${s.chars.map(c=>`<div class="char"><span>${c.n}</span><span class="uuid">${c.u}</span>
+        ${c.write?'<button class="btn char-btn" data-act="write">Write</button>':''}
+        ${c.notify?'<button class="btn char-btn" data-act="notify">Notify</button>':''}
+        <span class="val">${c.r}</span></div>`).join('')}
+    </div>`).join('')+(d.note?`<div class="gatt-note">${d.note}</div>`:'');
+  $$('#insp-gatt .char-btn').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.act==='notify'){b.classList.toggle('on');b.textContent=b.classList.contains('on')?'Notify ✓':'Notify';}
+    else{const v=b.closest('.char').querySelector('.val');v.style.color='var(--amber)';setTimeout(()=>v.style.color='',500);}
+  }));
+}
+
+$('#insp-connect').onclick=function(){
+  const d=BT_DATA[curKey]; if(!d)return;
+  $('#insp-conn').textContent='connecting…';
+  setTimeout(()=>{
+    if(d.gatt){$('#insp-conn').textContent='connected · GATT attached';$('#insp-conn').className='conn-chip connected';}
+    else{$('#insp-conn').textContent='advertising only · not connectable';}
+  },700);
+};
+$('#insp-close').onclick=()=>{$('#inspector').style.display='none';curKey=null;};
+$$('.inspect-btn').forEach(b=>b.addEventListener('click',()=>populate(b.dataset.key)));
+
+$('#start-scan').onclick=function(){
+  this.disabled=true;this.textContent='Scanning…';
+  $('#bt-empty').style.display='none';
+  $$('#bt-rows .bt-row').forEach((r,i)=>setTimeout(()=>{
+    r.classList.add('show');
+    const sp=r.querySelector('.spark');
+    if(sp&&BT_DATA[r.dataset.key])sp.innerHTML=sparkline(BT_DATA[r.dataset.key].rssi,92,24);
+  },400+i*280));
+  setTimeout(()=>{this.textContent='Scanning… (live)';},1400);
+};
+
+/* acknowledge */
+$$('.ack-btn').forEach(b=>b.addEventListener('click',()=>{
+  b.classList.add('done');b.textContent='Acknowledged ✓';
+  const badge=$('#ack-badge');if(badge)badge.remove();
+}));
+
+/* share modal */
+$('#share-btn').onclick=()=>$('#share').classList.add('open');
+$('#share-close').onclick=()=>$('#share').classList.remove('open');
+$('#share').addEventListener('click',e=>{if(e.target.id==='share')$('#share').classList.remove('open')});
+$('#copy-link').onclick=function(){
+  const v=$('#room-link').value;
+  if(navigator.clipboard)navigator.clipboard.writeText(v).catch(()=>{});
+  this.textContent='Copied ✓';setTimeout(()=>this.textContent='Copy',1200);
+};
+$$('.cover').forEach(c=>c.addEventListener('click',()=>{
+  $$('.cover').forEach(x=>x.classList.toggle('selected',x===c));
+  $('#cover-note').textContent='Previews will use: '+c.dataset.name;
+}));
+
+/* map/satellite visual toggle */
+$$('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  $$('.seg button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#map-body').style.filter = b.id==='seg-sat' ? 'saturate(.55) brightness(.82) hue-rotate(-12deg)' : '';
+}));
+
+/* QR placeholder */
+(function(){
+  const N=25,CELL=6,PAD=2,S=(N+PAD*2)*CELL;
+  let seed=987654321;
+  const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const inFinder=(x,y)=>(x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+  const finder=(fx,fy)=>{
+    const X=(fx+PAD)*CELL,Y=(fy+PAD)*CELL;
+    return `<rect x="${X+CELL/2}" y="${Y+CELL/2}" width="${6*CELL}" height="${6*CELL}" fill="none" stroke="#182430" stroke-width="${CELL}"/>`+
+           `<rect x="${X+2*CELL}" y="${Y+2*CELL}" width="${3*CELL}" height="${3*CELL}" fill="#182430"/>`;
+  };
+  let svg=`<svg viewBox="0 0 ${S} ${S}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><rect width="${S}" height="${S}" fill="#fff"/>`;
+  svg+=finder(0,0)+finder(N-7,0)+finder(0,N-7);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    if(inFinder(x,y))continue;
+    if(rnd()<0.44)svg+=`<rect x="${(x+PAD)*CELL}" y="${(y+PAD)*CELL}" width="${CELL}" height="${CELL}" fill="#182430"/>`;
+  }
+  $('#qr').innerHTML=svg+'</svg>';
+})();
+</script>
+</body>
+</html>
